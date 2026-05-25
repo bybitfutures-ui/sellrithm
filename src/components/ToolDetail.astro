@@ -1,0 +1,482 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { type Lang } from '../i18n/ui';
+import { useTranslations, localizedPath, getCategoryName } from '../i18n/utils';
+
+interface Props {
+  tool: CollectionEntry<'tools'>;
+  lang: Lang;
+}
+
+const { tool, lang } = Astro.props;
+const t = useTranslations(lang);
+const { Content } = await render(tool);
+const { data } = tool;
+
+const pricingLabel = data.pricing.model === 'free' ? t('tool.free')
+  : data.pricing.model === 'freemium' ? t('tool.freeTier')
+  : t('tool.paid');
+---
+
+<article class="tool-detail">
+  <!-- Breadcrumb -->
+  <div class="container-site">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href={localizedPath('/', lang)} class="font-mono crumb">HOME</a>
+      <span class="crumb-sep font-mono">/</span>
+      <a href={localizedPath('/tools', lang)} class="font-mono crumb">TOOLS</a>
+      <span class="crumb-sep font-mono">/</span>
+      <span class="font-mono crumb crumb-current">{data.name.toUpperCase().replace(/\s/g, '_')}</span>
+    </nav>
+  </div>
+
+  <!-- Header -->
+  <header class="tool-detail-header container-site">
+    <div class="detail-meta-row">
+      <div class="detail-logo" style={`background: ${data.color}20; color: ${data.color}; border-color: ${data.color}50;`}>
+        <span class="font-mono">{data.logo || data.name.substring(0, 2).toUpperCase()}</span>
+      </div>
+      <div class="detail-id-row font-mono">
+        <span class="detail-id-label">TOOL_ID</span>
+        <span class="detail-id-value">/{tool.id}</span>
+      </div>
+    </div>
+
+    <h1 class="detail-title text-display">{data.name}</h1>
+    <p class="detail-tagline">{data.tagline}</p>
+
+    <div class="detail-actions">
+      <a href={data.affiliateUrl} class="btn-primary" rel="sponsored noopener" target="_blank">
+        {t('tool.tryIt')}
+        <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M5 9l4-4m0 0H5m4 0v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+        </svg>
+      </a>
+      <div class="detail-score-display">
+        <div class="score-circle font-mono">
+          <span class="score-circle-val">{data.score.toFixed(1)}</span>
+          <span class="score-circle-max">/10</span>
+        </div>
+        <span class="score-label font-mono">EDITORIAL_SCORE</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Meta panel -->
+  <section class="container-site">
+    <div class="meta-panel">
+      <div class="meta-cell">
+        <span class="meta-label font-mono">{t('tool.bestFor')}</span>
+        <p class="meta-value">{data.bestFor}</p>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-label font-mono">{t('tool.pricing')}</span>
+        <div class="meta-pricing">
+          <div class="pricing-main">
+            {data.pricing.from && <span class="pricing-amount font-mono">{data.pricing.from}</span>}
+            <span class="chip">{pricingLabel}</span>
+          </div>
+          {data.pricing.note && <p class="meta-value pricing-note">{data.pricing.note}</p>}
+        </div>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-label font-mono">PLATFORMS</span>
+        <div class="meta-platforms">
+          {data.platforms.map((p) => <span class="chip">{p}</span>)}
+        </div>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-label font-mono">{t('nav.categories')}</span>
+        <div class="meta-categories">
+          {data.categories.map((c) => (
+            <a href={localizedPath(`/categories/${c}`, lang)} class="chip chip-accent">{getCategoryName(c, lang)}</a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Body content -->
+  <section class="container-site tool-body-section">
+    <div class="tool-body-grid">
+      <div class="tool-body-main">
+        <div class="prose-tool">
+          <Content />
+        </div>
+      </div>
+
+      <aside class="tool-body-aside">
+        <!-- Pros -->
+        <div class="aside-block aside-block-pros">
+          <h3 class="aside-title font-mono">
+            <span class="aside-marker aside-marker-pos">+</span>
+            {t('tool.pros')}
+          </h3>
+          <ul class="aside-list">
+            {data.pros.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+
+        <!-- Cons -->
+        <div class="aside-block aside-block-cons">
+          <h3 class="aside-title font-mono">
+            <span class="aside-marker aside-marker-neg">−</span>
+            {t('tool.cons')}
+          </h3>
+          <ul class="aside-list">
+            {data.cons.map((c) => <li>{c}</li>)}
+          </ul>
+        </div>
+
+        <!-- CTA -->
+        <div class="aside-cta">
+          <a href={data.affiliateUrl} class="btn-primary aside-cta-btn" rel="sponsored noopener" target="_blank">
+            {t('tool.tryIt')} {data.name}
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M5 9l4-4m0 0H5m4 0v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+            </svg>
+          </a>
+          <p class="aside-disclosure">{t('tool.disclosure')}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</article>
+
+<style>
+  .tool-detail {
+    padding: 2.5rem 0 4rem;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2rem;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .crumb {
+    color: var(--color-ink-muted);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .crumb:hover {
+    color: var(--color-accent);
+  }
+
+  .crumb-current {
+    color: var(--color-accent);
+  }
+
+  .crumb-sep {
+    color: var(--color-ink-dim);
+  }
+
+  /* Header */
+  .tool-detail-header {
+    margin-bottom: 3rem;
+  }
+
+  .detail-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .detail-logo {
+    width: 64px;
+    height: 64px;
+    border: 1px solid;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .detail-id-row {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--color-ink-muted);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .detail-id-label {
+    color: var(--color-ink-dim);
+  }
+
+  .detail-id-value {
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+
+  .detail-title {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 500;
+    color: var(--color-ink);
+    letter-spacing: -0.04em;
+    margin: 0 0 1rem;
+    line-height: 1;
+  }
+
+  .detail-tagline {
+    font-size: clamp(1rem, 1.4vw, 1.25rem);
+    color: var(--color-ink-soft);
+    line-height: 1.5;
+    margin: 0 0 2.5rem;
+    max-width: 60ch;
+  }
+
+  .detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .detail-score-display {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .score-circle {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    padding: 10px 14px;
+    border: 1px solid var(--color-accent-deep);
+    background: var(--color-accent-glow);
+    border-radius: 2px;
+  }
+
+  .score-circle-val {
+    color: var(--color-accent);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .score-circle-max {
+    color: var(--color-ink-muted);
+    font-size: 12px;
+  }
+
+  .score-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--color-ink-muted);
+  }
+
+  /* Meta panel */
+  .meta-panel {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    background: var(--color-surface);
+    margin-bottom: 3rem;
+  }
+
+  @media (min-width: 768px) {
+    .meta-panel {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .meta-panel {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .meta-cell {
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--color-line);
+    border-right: 1px solid var(--color-line);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .meta-cell:last-child { border-bottom: none; border-right: none; }
+  @media (min-width: 768px) {
+    .meta-cell:nth-child(2n) { border-right: none; }
+    .meta-cell:nth-last-child(-n+2) { border-bottom: none; }
+  }
+  @media (min-width: 1024px) {
+    .meta-cell:nth-child(2n) { border-right: 1px solid var(--color-line); }
+    .meta-cell:last-child { border-right: none; }
+    .meta-cell { border-bottom: none; }
+  }
+
+  .meta-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--color-ink-dim);
+    text-transform: uppercase;
+  }
+
+  .meta-value {
+    color: var(--color-ink);
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .pricing-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pricing-amount {
+    color: var(--color-accent);
+    font-weight: 600;
+    font-size: 16px;
+  }
+
+  .pricing-note {
+    font-size: 11px !important;
+    color: var(--color-ink-muted) !important;
+    line-height: 1.4 !important;
+    margin-top: 4px !important;
+  }
+
+  .meta-platforms, .meta-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Body */
+  .tool-body-section {
+    padding-top: 1rem;
+  }
+
+  .tool-body-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .tool-body-grid {
+      grid-template-columns: 1fr 320px;
+      gap: 4rem;
+    }
+  }
+
+  /* Aside */
+  .tool-body-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .tool-body-aside {
+      position: sticky;
+      top: 80px;
+      align-self: flex-start;
+    }
+  }
+
+  .aside-block {
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    background: var(--color-card);
+  }
+
+  .aside-block-pros { border-left: 2px solid var(--color-positive); }
+  .aside-block-cons { border-left: 2px solid var(--color-negative); }
+
+  .aside-title {
+    margin: 0 0 0.875rem;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--color-ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .aside-marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border: 1px solid;
+    border-radius: 2px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .aside-marker-pos {
+    color: var(--color-positive);
+    border-color: var(--color-positive);
+  }
+
+  .aside-marker-neg {
+    color: var(--color-negative);
+    border-color: var(--color-negative);
+  }
+
+  .aside-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .aside-list li {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+    padding-left: 1rem;
+    position: relative;
+  }
+
+  .aside-list li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--color-accent);
+    font-size: 11px;
+  }
+
+  .aside-cta {
+    padding: 1.25rem;
+    border: 1px solid var(--color-accent-deep);
+    background: var(--color-accent-glow);
+    border-radius: 3px;
+  }
+
+  .aside-cta-btn {
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 0.875rem;
+  }
+
+  .aside-disclosure {
+    font-size: 11px;
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+    margin: 0;
+  }
+</style>

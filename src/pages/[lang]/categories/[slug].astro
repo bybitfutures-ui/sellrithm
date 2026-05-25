@@ -1,0 +1,29 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import ToolsListing from '../../../components/ToolsListing.astro';
+import { categories, getCategoryName, getCategoryDescription } from '../../../i18n/utils';
+import type { Lang } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  const langs: Lang[] = ['zh', 'de', 'pt', 'ja'];
+  const paths = [];
+  for (const lang of langs) {
+    for (const cat of categories) {
+      paths.push({
+        params: { lang, slug: cat.slug },
+        props: { slug: cat.slug },
+      });
+    }
+  }
+  return paths;
+}
+
+const { slug } = Astro.props;
+const { lang } = Astro.params as { lang: Lang };
+const title = getCategoryName(slug, lang);
+const description = getCategoryDescription(slug, lang);
+---
+
+<Layout lang={lang} title={title} description={description}>
+  <ToolsListing lang={lang} filterCategory={slug} />
+</Layout>

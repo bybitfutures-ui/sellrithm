@@ -1,0 +1,266 @@
+---
+import { getCollection } from 'astro:content';
+import { type Lang } from '../i18n/ui';
+import { useTranslations, localizedPath, categories } from '../i18n/utils';
+import Hero from './Hero.astro';
+import ToolCard from './ToolCard.astro';
+import CategoryGrid from './CategoryGrid.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const allTools = await getCollection('tools');
+const featured = allTools.filter((t) => t.data.featured).sort((a, b) => b.data.score - a.data.score);
+const recent = [...allTools].sort((a, b) => new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime()).slice(0, 6);
+---
+
+<Hero lang={lang} toolCount={allTools.length} categoryCount={categories.length} />
+
+<!-- Featured Section -->
+<section class="section section-featured">
+  <div class="container-site">
+    <header class="section-header">
+      <div class="section-header-content">
+        <p class="text-eyebrow">{t('section.featured.eyebrow')}</p>
+        <h2 class="section-title text-display">{t('section.featured.title')}</h2>
+        <p class="section-subtitle">{t('section.featured.subtitle')}</p>
+      </div>
+      <a href={localizedPath('/tools', lang)} class="section-cta font-mono">
+        {t('tools.title')}
+        <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M2 7h10m0 0L8 3m4 4L8 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+        </svg>
+      </a>
+    </header>
+
+    <div class="featured-grid">
+      {featured.map((tool, i) => (
+        <ToolCard tool={tool} lang={lang} rank={i + 1} variant="featured" />
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section section-categories">
+  <div class="container-site">
+    <header class="section-header">
+      <div class="section-header-content">
+        <p class="text-eyebrow">{t('section.categories.eyebrow')}</p>
+        <h2 class="section-title text-display">{t('section.categories.title')}</h2>
+        <p class="section-subtitle">{t('section.categories.subtitle')}</p>
+      </div>
+    </header>
+
+    <CategoryGrid lang={lang} />
+  </div>
+</section>
+
+<!-- Philosophy Section -->
+<section class="section section-philosophy">
+  <div class="container-site">
+    <div class="philosophy-inner">
+      <div class="philosophy-aside">
+        <p class="text-eyebrow">{t('section.philosophy.eyebrow')}</p>
+        <h2 class="philosophy-title text-display">{t('section.philosophy.title')}</h2>
+      </div>
+      <div class="philosophy-content">
+        <p class="philosophy-para">{t('section.philosophy.p1')}</p>
+        <p class="philosophy-para">{t('section.philosophy.p2')}</p>
+        <p class="philosophy-para">{t('section.philosophy.p3')}</p>
+        <div class="philosophy-signature">
+          <span class="font-mono signature-label">// SELLRITHM EDITORIAL</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Recent Section -->
+<section class="section section-recent">
+  <div class="container-site">
+    <header class="section-header">
+      <div class="section-header-content">
+        <p class="text-eyebrow">{t('section.recent.eyebrow')}</p>
+        <h2 class="section-title text-display">{t('section.recent.title')}</h2>
+      </div>
+    </header>
+
+    <div class="recent-list">
+      {recent.map((tool, i) => (
+        <ToolCard tool={tool} lang={lang} rank={i + 1} />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .section {
+    padding: 4rem 0;
+    position: relative;
+  }
+
+  @media (min-width: 768px) {
+    .section {
+      padding: 6rem 0;
+    }
+  }
+
+  .section-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 3rem;
+    align-items: flex-start;
+  }
+
+  @media (min-width: 768px) {
+    .section-header {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+  }
+
+  .section-header-content {
+    max-width: 56ch;
+  }
+
+  .section-header .text-eyebrow {
+    color: var(--color-accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .section-title {
+    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+    margin: 0 0 0.875rem;
+    color: var(--color-ink);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+  }
+
+  .section-subtitle {
+    margin: 0;
+    color: var(--color-ink-muted);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .section-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    padding: 8px 12px;
+    border: 1px solid var(--color-line-bright);
+    border-radius: 2px;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .section-cta:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* Featured */
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .featured-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* Philosophy */
+  .section-philosophy {
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .philosophy-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .philosophy-inner {
+      grid-template-columns: 1fr 1.6fr;
+      gap: 5rem;
+    }
+  }
+
+  .philosophy-aside .text-eyebrow {
+    color: var(--color-accent);
+    margin-bottom: 1rem;
+  }
+
+  .philosophy-title {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    color: var(--color-ink);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    margin: 0;
+  }
+
+  .philosophy-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .philosophy-para {
+    color: var(--color-ink-soft);
+    font-size: 16px;
+    line-height: 1.65;
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  .philosophy-signature {
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--color-line-bright);
+  }
+
+  .signature-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--color-accent);
+  }
+
+  /* Recent list */
+  .recent-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .recent-list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .recent-list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

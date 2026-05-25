@@ -1,0 +1,279 @@
+---
+import { type Lang } from '../i18n/ui';
+import { useTranslations, localizedPath } from '../i18n/utils';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const navItems = [
+  { key: 'nav.tools' as const, href: '/tools' },
+  { key: 'nav.categories' as const, href: '/categories' },
+  { key: 'nav.about' as const, href: '/about' },
+];
+---
+
+<header class="site-header">
+  <div class="container-site header-inner">
+    <a href={localizedPath('/', lang)} class="brand" aria-label="Sellrithm home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="2" width="20" height="20" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M7 12h10M12 7v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+          <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">sellrithm</span>
+        <span class="brand-tld">.com</span>
+      </span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      {navItems.map((item) => (
+        <a href={localizedPath(item.href, lang)} class="nav-link">
+          {t(item.key)}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <span class="header-status font-mono" aria-hidden="true">
+        <span class="status-dot"></span>
+        <span class="status-text">LIVE · v0.1</span>
+      </span>
+      <LanguageSwitcher currentLang={lang} />
+    </div>
+
+    <button class="mobile-toggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <nav aria-label="Mobile">
+      {navItems.map((item) => (
+        <a href={localizedPath(item.href, lang)} class="mobile-nav-link">
+          {t(item.key)}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(10, 9, 8, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    height: 60px;
+    gap: 2rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--color-ink);
+    font-weight: 500;
+    transition: color 0.15s ease;
+  }
+
+  .brand:hover {
+    color: var(--color-accent);
+  }
+
+  .brand-mark {
+    display: flex;
+    color: var(--color-accent);
+  }
+
+  .brand-text {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: baseline;
+  }
+
+  .brand-name {
+    font-weight: 600;
+  }
+
+  .brand-tld {
+    color: var(--color-ink-muted);
+    font-weight: 400;
+  }
+
+  .primary-nav {
+    display: none;
+    align-items: center;
+    gap: 1.5rem;
+    margin-left: auto;
+    margin-right: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .primary-nav {
+      display: flex;
+    }
+  }
+
+  .nav-link {
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    transition: color 0.15s ease;
+    position: relative;
+  }
+
+  .nav-link:hover {
+    color: var(--color-ink);
+  }
+
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s ease;
+  }
+
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .header-actions {
+    display: none;
+    align-items: center;
+    gap: 1rem;
+    margin-left: auto;
+  }
+
+  @media (min-width: 768px) {
+    .header-actions {
+      display: flex;
+      margin-left: 0;
+    }
+  }
+
+  .header-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--color-ink-muted);
+    padding: 4px 10px;
+    border: 1px solid var(--color-line);
+    border-radius: 2px;
+    background: var(--color-surface);
+  }
+
+  @media (max-width: 1024px) {
+    .header-status {
+      display: none;
+    }
+  }
+
+  /* Mobile toggle */
+  .mobile-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: 1px solid var(--color-line-bright);
+    border-radius: 2px;
+    cursor: pointer;
+    margin-left: auto;
+    padding: 0;
+    align-items: center;
+  }
+
+  .mobile-toggle span {
+    display: block;
+    width: 14px;
+    height: 1px;
+    background: var(--color-ink);
+    transition: all 0.2s ease;
+  }
+
+  @media (min-width: 768px) {
+    .mobile-toggle {
+      display: none;
+    }
+  }
+
+  .mobile-toggle[aria-expanded="true"] span:first-child {
+    transform: rotate(45deg) translate(2px, 3px);
+  }
+  .mobile-toggle[aria-expanded="true"] span:last-child {
+    transform: rotate(-45deg) translate(2px, -3px);
+  }
+
+  /* Mobile menu */
+  .mobile-menu {
+    display: none;
+    border-top: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+
+  .mobile-menu[data-open="true"] {
+    display: block;
+  }
+
+  .mobile-menu nav {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem 1.5rem 1rem;
+  }
+
+  .mobile-nav-link {
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .mobile-nav-link:last-child {
+    border-bottom: none;
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector('.mobile-toggle');
+  const menu = document.getElementById('mobile-menu');
+
+  toggle?.addEventListener('click', () => {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!isOpen));
+    menu?.setAttribute('data-open', String(!isOpen));
+  });
+</script>

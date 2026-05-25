@@ -1,0 +1,299 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { type Lang } from '../i18n/ui';
+import { useTranslations, localizedPath, getCategoryName } from '../i18n/utils';
+
+interface Props {
+  tool: CollectionEntry<'tools'>;
+  lang: Lang;
+  rank?: number;
+  variant?: 'default' | 'featured' | 'compact';
+}
+
+const { tool, lang, rank, variant = 'default' } = Astro.props;
+const t = useTranslations(lang);
+
+const { data } = tool;
+const toolPath = localizedPath(`/tools/${tool.id}`, lang);
+
+const pricingLabel = data.pricing.model === 'free' ? t('tool.free')
+  : data.pricing.model === 'freemium' ? t('tool.freeTier')
+  : t('tool.paid');
+---
+
+<article class={`tool-card variant-${variant}`} data-color={data.color}>
+  {rank !== undefined && (
+    <div class="tool-rank font-mono">{String(rank).padStart(2, '0')}</div>
+  )}
+
+  <div class="tool-card-inner">
+    <header class="tool-card-header">
+      <div class="tool-logo" style={`background: ${data.color}15; color: ${data.color}; border-color: ${data.color}40;`}>
+        <span class="font-mono">{data.logo || data.name.substring(0, 2).toUpperCase()}</span>
+      </div>
+      <div class="tool-meta">
+        <div class="tool-score-row">
+          <h3 class="tool-name">
+            <a href={toolPath}>{data.name}</a>
+          </h3>
+          <div class="tool-score font-mono" title="Editorial score out of 10">
+            <span class="score-value">{data.score.toFixed(1)}</span>
+            <span class="score-max">/10</span>
+          </div>
+        </div>
+        <p class="tool-tagline">{data.tagline}</p>
+      </div>
+    </header>
+
+    <div class="tool-categories">
+      {data.categories.slice(0, 3).map((catSlug) => (
+        <a href={localizedPath(`/categories/${catSlug}`, lang)} class="chip tool-chip">
+          {getCategoryName(catSlug, lang)}
+        </a>
+      ))}
+    </div>
+
+    <footer class="tool-card-footer">
+      <div class="tool-pricing font-mono">
+        {data.pricing.from ? (
+          <>
+            <span class="pricing-from">{t('tool.from')}</span>
+            <span class="pricing-amount">{data.pricing.from}</span>
+          </>
+        ) : (
+          <span class="pricing-label chip">{pricingLabel}</span>
+        )}
+      </div>
+      <a href={toolPath} class="tool-cta font-mono">
+        {t('tool.review')}
+        <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2 6h8m0 0L7 3m3 3L7 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+        </svg>
+      </a>
+    </footer>
+  </div>
+</article>
+
+<style>
+  .tool-card {
+    position: relative;
+    display: flex;
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    transition: all 0.2s ease;
+    overflow: hidden;
+  }
+
+  .tool-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: transparent;
+    transition: background 0.2s ease;
+  }
+
+  .tool-card:hover {
+    border-color: var(--color-line-accent);
+    background: var(--color-elevated);
+  }
+
+  .tool-card:hover::before {
+    background: var(--color-accent);
+  }
+
+  .tool-rank {
+    flex-shrink: 0;
+    width: 40px;
+    padding: 1.25rem 0 0 1rem;
+    font-size: 11px;
+    color: var(--color-ink-dim);
+    letter-spacing: 0.1em;
+  }
+
+  .tool-card-inner {
+    flex: 1;
+    padding: 1.25rem 1.25rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .tool-card-header {
+    display: flex;
+    gap: 0.875rem;
+    align-items: flex-start;
+  }
+
+  .tool-logo {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border: 1px solid;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .tool-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .tool-score-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .tool-name {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .tool-name a {
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .tool-card:hover .tool-name a {
+    color: var(--color-accent);
+  }
+
+  .tool-name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .tool-score {
+    flex-shrink: 0;
+    font-size: 11px;
+    color: var(--color-ink-muted);
+    letter-spacing: 0;
+  }
+
+  .score-value {
+    color: var(--color-accent);
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  .score-max {
+    color: var(--color-ink-dim);
+  }
+
+  .tool-tagline {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-ink-soft);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .tool-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tool-chip {
+    text-decoration: none;
+    position: relative;
+    z-index: 2;
+    transition: all 0.15s ease;
+  }
+
+  .tool-chip:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent-deep);
+  }
+
+  .tool-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-line);
+    margin-top: auto;
+  }
+
+  .tool-pricing {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .pricing-from {
+    color: var(--color-ink-muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .pricing-amount {
+    color: var(--color-ink);
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  .tool-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.15s ease;
+    position: relative;
+    z-index: 2;
+  }
+
+  .tool-cta:hover {
+    color: var(--color-accent);
+  }
+
+  .tool-cta svg {
+    transition: transform 0.2s ease;
+  }
+
+  .tool-card:hover .tool-cta {
+    color: var(--color-accent);
+  }
+
+  .tool-card:hover .tool-cta svg {
+    transform: translateX(3px);
+  }
+
+  /* Featured variant */
+  .tool-card.variant-featured {
+    background: linear-gradient(180deg, var(--color-elevated), var(--color-card));
+    border-color: var(--color-line-bright);
+  }
+
+  .tool-card.variant-featured .tool-logo {
+    width: 52px;
+    height: 52px;
+    font-size: 14px;
+  }
+</style>

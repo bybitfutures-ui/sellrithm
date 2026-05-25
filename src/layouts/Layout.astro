@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { type Lang, ui, defaultLang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang: Lang;
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const { title, description, lang, ogImage, noindex = false } = Astro.props;
+const t = useTranslations(lang);
+
+const siteTitle = "Sellrithm";
+const fullTitle = title ? `${title} — ${siteTitle}` : `${siteTitle} · ${t('site.tagline')}`;
+const metaDescription = description || t('site.description');
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+
+// Build alternate language URLs
+const stripLangPrefix = (path: string): string => {
+  const parts = path.split('/').filter(Boolean);
+  if (parts.length > 0 && parts[0] && (['zh', 'de', 'pt', 'ja'] as const).includes(parts[0] as any)) {
+    return '/' + parts.slice(1).join('/');
+  }
+  return path;
+};
+
+const basePath = stripLangPrefix(Astro.url.pathname);
+const alternates = (['en', 'zh', 'de', 'pt', 'ja'] as const).map((l) => ({
+  hreflang: l === 'pt' ? 'pt-BR' : l === 'zh' ? 'zh-CN' : l === 'ja' ? 'ja-JP' : l === 'de' ? 'de-DE' : 'en',
+  href: new URL(l === defaultLang ? basePath : `/${l}${basePath}`, Astro.site).href.replace(/\/$/, '') || new URL('/', Astro.site).href,
+}));
+
+const ogLocale = lang === 'en' ? 'en_US'
+  : lang === 'zh' ? 'zh_CN'
+  : lang === 'de' ? 'de_DE'
+  : lang === 'pt' ? 'pt_BR'
+  : 'ja_JP';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+
+    {noindex && <meta name="robots" content="noindex,nofollow" />}
+
+    <link rel="canonical" href={canonicalUrl} />
+    {alternates.map((a) => (
+      <link rel="alternate" hreflang={a.hreflang} href={a.href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site).href} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:locale" content={ogLocale} />
+    {ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site).href} />}
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={metaDescription} />
+    {ogImage && <meta name="twitter:image" content={new URL(ogImage, Astro.site).href} />}
+
+    <meta name="theme-color" content="#0A0908" />
+  </head>
+  <body>
+    <Header lang={lang} />
+    <main>
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

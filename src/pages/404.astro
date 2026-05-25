@@ -1,0 +1,86 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { useTranslations, localizedPath } from '../i18n/utils';
+
+const t = useTranslations('en');
+---
+
+<Layout lang="en" title="404 — Not Found" noindex={true}>
+  <section class="not-found">
+    <div class="container-site">
+      <div class="not-found-inner">
+        <div class="error-code font-mono">
+          <span class="error-prefix">ERROR</span>
+          <span class="error-num">404</span>
+        </div>
+        <h1 class="error-title text-display">Page not in directory.</h1>
+        <p class="error-message">The URL you requested does not match any indexed page. The tool may have been moved, renamed, or removed during a quarterly cleanup.</p>
+        <div class="error-actions">
+          <a href={localizedPath('/', 'en')} class="btn-primary">
+            Return home
+          </a>
+          <a href={localizedPath('/tools', 'en')} class="btn-secondary">
+            Browse all tools
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .not-found {
+    padding: 6rem 0 8rem;
+    min-height: 60vh;
+  }
+
+  .not-found-inner {
+    max-width: 600px;
+  }
+
+  .error-code {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 2rem;
+    padding: 8px 14px;
+    border: 1px solid var(--color-accent-deep);
+    background: var(--color-accent-glow);
+    border-radius: 2px;
+  }
+
+  .error-prefix {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--color-ink-muted);
+  }
+
+  .error-num {
+    color: var(--color-accent);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .error-title {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    margin: 0 0 1.5rem;
+    color: var(--color-ink);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    font-weight: 500;
+  }
+
+  .error-message {
+    font-size: 16px;
+    color: var(--color-ink-soft);
+    line-height: 1.6;
+    margin: 0 0 2.5rem;
+  }
+
+  .error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

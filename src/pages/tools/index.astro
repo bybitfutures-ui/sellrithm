@@ -1,0 +1,11 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ToolsListing from '../../components/ToolsListing.astro';
+import { useTranslations } from '../../i18n/utils';
+
+const t = useTranslations('en');
+---
+
+<Layout lang="en" title={t('tools.title')}>
+  <ToolsListing lang="en" />
+</Layout>

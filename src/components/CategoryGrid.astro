@@ -1,0 +1,154 @@
+---
+import { type Lang } from '../i18n/ui';
+import { useTranslations, localizedPath, categories, getCategoryName, getCategoryDescription } from '../i18n/utils';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const allTools = await getCollection('tools');
+
+// Count tools per category
+const counts: Record<string, number> = {};
+for (const tool of allTools) {
+  for (const cat of tool.data.categories) {
+    counts[cat] = (counts[cat] || 0) + 1;
+  }
+}
+---
+
+<div class="category-grid">
+  {categories.map((cat, i) => (
+    <a
+      href={localizedPath(`/categories/${cat.slug}`, lang)}
+      class="category-tile"
+      style={`--tile-index: ${i};`}
+    >
+      <div class="tile-header">
+        <span class="tile-id font-mono">{String(i + 1).padStart(2, '0')}</span>
+        <span class="tile-count font-mono">{counts[cat.slug] || 0} {t('tools.count')}</span>
+      </div>
+      <h3 class="tile-name">{getCategoryName(cat.slug, lang)}</h3>
+      <p class="tile-desc">{getCategoryDescription(cat.slug, lang)}</p>
+      <div class="tile-arrow" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10m0 0L9 4m4 4L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+        </svg>
+      </div>
+    </a>
+  ))}
+</div>
+
+<style>
+  .category-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    border-top: 1px solid var(--color-line);
+    border-left: 1px solid var(--color-line);
+  }
+
+  @media (min-width: 640px) {
+    .category-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .category-grid {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+  }
+
+  .category-tile {
+    position: relative;
+    padding: 1.5rem 1.5rem 1.25rem;
+    border-right: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+    background: transparent;
+    text-decoration: none;
+    color: var(--color-ink);
+    transition: background 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 200px;
+  }
+
+  .category-tile::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0;
+    background: var(--color-accent);
+    transition: height 0.2s ease;
+  }
+
+  .category-tile:hover {
+    background: var(--color-surface);
+  }
+
+  .category-tile:hover::before {
+    height: 2px;
+  }
+
+  .tile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+
+  .tile-id {
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+
+  .tile-count {
+    color: var(--color-ink-muted);
+    text-transform: uppercase;
+  }
+
+  .tile-name {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+    line-height: 1.15;
+  }
+
+  .category-tile:hover .tile-name {
+    color: var(--color-accent);
+  }
+
+  .tile-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .tile-arrow {
+    color: var(--color-ink-dim);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: all 0.2s ease;
+    margin-top: 0.5rem;
+  }
+
+  .category-tile:hover .tile-arrow {
+    opacity: 1;
+    color: var(--color-accent);
+    transform: translateX(0);
+  }
+</style>

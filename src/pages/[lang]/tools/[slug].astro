@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+import ToolDetail from '../../../components/ToolDetail.astro';
+import type { Lang } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const tools = await getCollection('tools');
+  const langs: Lang[] = ['zh', 'de', 'pt', 'ja'];
+  const paths = [];
+  for (const lang of langs) {
+    for (const tool of tools) {
+      paths.push({
+        params: { lang, slug: tool.id },
+        props: { tool },
+      });
+    }
+  }
+  return paths;
+}
+
+const { tool } = Astro.props;
+const { lang } = Astro.params as { lang: Lang };
+---
+
+<Layout lang={lang} title={tool.data.name} description={tool.data.tagline}>
+  <ToolDetail tool={tool} lang={lang} />
+</Layout>

@@ -1,0 +1,318 @@
+---
+import { type Lang } from '../i18n/ui';
+import { useTranslations, localizedPath } from '../i18n/utils';
+import DataConsole from './DataConsole.astro';
+
+interface Props {
+  lang: Lang;
+  toolCount: number;
+  categoryCount: number;
+}
+
+const { lang, toolCount, categoryCount } = Astro.props;
+const t = useTranslations(lang);
+
+const now = new Date();
+const lastUpdate = now.toISOString().split('T')[0]?.replace(/-/g, '.');
+---
+
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="hero-grid-line hero-grid-line-1"></div>
+    <div class="hero-grid-line hero-grid-line-2"></div>
+    <div class="hero-grid-line hero-grid-line-3"></div>
+
+    <svg class="hero-lattice" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g stroke="var(--color-accent)" stroke-width="0.5" opacity="0.15" fill="none">
+        <line x1="120" y1="80" x2="280" y2="180" />
+        <line x1="280" y1="180" x2="180" y2="290" />
+        <line x1="280" y1="180" x2="440" y2="120" />
+        <line x1="440" y1="120" x2="580" y2="220" />
+        <line x1="440" y1="120" x2="620" y2="60" />
+        <line x1="580" y1="220" x2="700" y2="310" />
+        <line x1="280" y1="180" x2="320" y2="350" />
+        <line x1="180" y1="290" x2="320" y2="350" />
+      </g>
+      <g fill="var(--color-accent)">
+        <circle cx="120" cy="80" r="2" opacity="0.4">
+          <animate attributeName="opacity" values="0.4;1;0.4" dur="4s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="280" cy="180" r="3" opacity="0.6">
+          <animate attributeName="opacity" values="0.6;1;0.6" dur="3s" begin="0.5s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="180" cy="290" r="2" opacity="0.3">
+          <animate attributeName="opacity" values="0.3;0.8;0.3" dur="5s" begin="1s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="440" cy="120" r="2.5" opacity="0.5">
+          <animate attributeName="opacity" values="0.5;1;0.5" dur="4.5s" begin="0.8s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="580" cy="220" r="2" opacity="0.4">
+          <animate attributeName="opacity" values="0.4;0.9;0.4" dur="3.5s" begin="1.2s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="620" cy="60" r="1.5" opacity="0.3">
+          <animate attributeName="opacity" values="0.3;0.7;0.3" dur="4s" begin="2s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="700" cy="310" r="2" opacity="0.35">
+          <animate attributeName="opacity" values="0.35;0.85;0.35" dur="4s" begin="0.3s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="320" cy="350" r="1.5" opacity="0.3">
+          <animate attributeName="opacity" values="0.3;0.7;0.3" dur="5s" begin="1.5s" repeatCount="indefinite" />
+        </circle>
+      </g>
+    </svg>
+  </div>
+
+  <div class="container-site hero-inner">
+    <div class="hero-meta-top reveal reveal-1">
+      <span class="font-mono hero-build">
+        <span class="status-dot"></span>
+        BUILD {lastUpdate} · v0.1
+      </span>
+      <span class="font-mono hero-coverage">
+        {toolCount} TOOLS · {categoryCount} CATEGORIES · 5 LANGS
+      </span>
+    </div>
+
+    <div class="hero-grid">
+      <div class="hero-content">
+        <p class="hero-eyebrow text-eyebrow reveal reveal-1">
+          <span class="bracket-l">[</span>
+          {t('hero.eyebrow')}
+          <span class="bracket-r">]</span>
+        </p>
+
+        <h1 class="hero-title text-display reveal reveal-2">
+          {t('hero.title').split(' ').map((word, i, arr) => {
+            const isAccent = i >= arr.length - 2;
+            return (
+              <>
+                {isAccent ? <span class="hero-title-accent">{word}</span> : <span>{word}</span>}
+                {i < arr.length - 1 ? ' ' : ''}
+              </>
+            );
+          })}
+        </h1>
+
+        <p class="hero-subtitle reveal reveal-3">
+          {t('hero.subtitle')}
+        </p>
+
+        <div class="hero-actions reveal reveal-4">
+          <a href={localizedPath('/tools', lang)} class="btn-primary">
+            {t('hero.cta.browse')}
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M2 7h10m0 0L8 3m4 4L8 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+            </svg>
+          </a>
+          <a href={localizedPath('/categories', lang)} class="btn-secondary">
+            {t('hero.cta.stacks')}
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-aside reveal reveal-5">
+        <DataConsole lang={lang} />
+      </div>
+    </div>
+
+    <div class="hero-metrics reveal reveal-5">
+      <div class="metric">
+        <span class="metric-label font-mono">TOOLS_REVIEWED</span>
+        <span class="metric-value font-mono">{toolCount.toString().padStart(3, '0')}</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label font-mono">CATEGORIES</span>
+        <span class="metric-value font-mono">{categoryCount.toString().padStart(3, '0')}</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label font-mono">EDITORIAL_BIAS</span>
+        <span class="metric-value font-mono metric-accent">ZERO</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label font-mono">UPDATE_CADENCE</span>
+        <span class="metric-value font-mono">MONTHLY</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding: 3.5rem 0 4rem;
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      padding: 5rem 0 6rem;
+    }
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-grid-line {
+    position: absolute;
+    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+    height: 1px;
+    opacity: 0.3;
+    animation: scan 8s linear infinite;
+  }
+
+  .hero-grid-line-1 { top: 25%; left: 0; right: 0; animation-delay: 0s; }
+  .hero-grid-line-2 { top: 55%; left: 0; right: 0; animation-delay: 3s; opacity: 0.15; }
+  .hero-grid-line-3 { top: 80%; left: 0; right: 0; animation-delay: 6s; opacity: 0.2; }
+
+  @keyframes scan {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .hero-lattice {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 70%;
+    height: 100%;
+    opacity: 0.6;
+    mix-blend-mode: screen;
+  }
+
+  @media (max-width: 1100px) {
+    .hero-lattice { width: 100%; opacity: 0.4; }
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-meta-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px dashed var(--color-line);
+  }
+
+  .hero-build, .hero-coverage {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--color-ink-muted);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    margin-bottom: 4rem;
+    align-items: center;
+  }
+
+  @media (min-width: 1100px) {
+    .hero-grid {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 4rem;
+    }
+  }
+
+  .hero-content {
+    max-width: 620px;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    color: var(--color-accent);
+  }
+
+  .bracket-l, .bracket-r {
+    color: var(--color-ink-dim);
+  }
+
+  .hero-title {
+    font-size: clamp(2.25rem, 5.5vw, 4rem);
+    font-weight: 500;
+    color: var(--color-ink);
+    margin: 0 0 1.75rem;
+    max-width: 16ch;
+    letter-spacing: -0.04em;
+  }
+
+  .hero-title-accent {
+    font-style: italic;
+    color: var(--color-accent);
+    font-weight: 400;
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1rem, 1.3vw, 1.0625rem);
+    color: var(--color-ink-soft);
+    line-height: 1.6;
+    margin: 0 0 2rem;
+    max-width: 52ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .hero-aside {
+    width: 100%;
+  }
+
+  .hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--color-line);
+    border-left: 1px solid var(--color-line);
+  }
+
+  @media (min-width: 768px) {
+    .hero-metrics {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .metric {
+    padding: 1.125rem 1rem;
+    border-right: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .metric-label {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--color-ink-dim);
+  }
+
+  .metric-value {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--color-ink);
+    letter-spacing: -0.02em;
+  }
+
+  .metric-accent {
+    color: var(--color-accent);
+  }
+</style>

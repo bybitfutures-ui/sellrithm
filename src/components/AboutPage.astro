@@ -1,0 +1,156 @@
+---
+import { type Lang } from '../i18n/ui';
+import { useTranslations, localizedPath } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="page-hero">
+  <div class="container-site">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href={localizedPath('/', lang)} class="font-mono crumb">HOME</a>
+      <span class="crumb-sep font-mono">/</span>
+      <span class="font-mono crumb crumb-current">ABOUT</span>
+    </nav>
+
+    <h1 class="page-title text-display">{t('about.title')}</h1>
+    <p class="page-lead">{t('about.lead')}</p>
+  </div>
+</section>
+
+<section class="about-body">
+  <div class="container-site">
+    <div class="about-grid">
+      <div class="about-content prose-tool">
+        <p>{t('section.philosophy.p1')}</p>
+        <p>{t('section.philosophy.p2')}</p>
+        <p>{t('section.philosophy.p3')}</p>
+      </div>
+      <aside class="about-aside">
+        <div class="aside-stats">
+          <div class="stat-row">
+            <span class="stat-label font-mono">VERSION</span>
+            <span class="stat-value font-mono">0.1.0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label font-mono">FOUNDED</span>
+            <span class="stat-value font-mono">2026</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label font-mono">INDEPENDENCE</span>
+            <span class="stat-value font-mono stat-accent">100%</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label font-mono">LANGUAGES</span>
+            <span class="stat-value font-mono">EN · ZH · DE · PT · JA</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  @media (min-width: 768px) {
+    .page-hero {
+      padding: 4rem 0 3rem;
+    }
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .crumb { color: var(--color-ink-muted); text-decoration: none; }
+  .crumb:hover { color: var(--color-accent); }
+  .crumb-current { color: var(--color-accent); }
+  .crumb-sep { color: var(--color-ink-dim); }
+
+  .page-title {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 500;
+    color: var(--color-ink);
+    letter-spacing: -0.04em;
+    margin: 0 0 1rem;
+    line-height: 1;
+  }
+
+  .page-lead {
+    font-size: 18px;
+    color: var(--color-ink-soft);
+    margin: 0;
+    max-width: 60ch;
+    line-height: 1.55;
+  }
+
+  .about-body {
+    padding: 3rem 0 5rem;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .about-grid {
+      grid-template-columns: 1fr 280px;
+      gap: 4rem;
+    }
+  }
+
+  .aside-stats {
+    border: 1px solid var(--color-line);
+    background: var(--color-card);
+    border-radius: 3px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px dashed var(--color-line);
+  }
+
+  .stat-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--color-ink-dim);
+  }
+
+  .stat-value {
+    font-size: 11px;
+    color: var(--color-ink);
+    letter-spacing: 0.05em;
+  }
+
+  .stat-accent {
+    color: var(--color-accent);
+  }
+</style>

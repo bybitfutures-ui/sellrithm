@@ -1,0 +1,208 @@
+---
+import { getCollection } from 'astro:content';
+import { type Lang } from '../i18n/ui';
+import { useTranslations, localizedPath, categories, getCategoryName } from '../i18n/utils';
+import ToolCard from './ToolCard.astro';
+
+interface Props {
+  lang: Lang;
+  filterCategory?: string;
+}
+
+const { lang, filterCategory } = Astro.props;
+const t = useTranslations(lang);
+
+const allTools = await getCollection('tools');
+const tools = filterCategory
+  ? allTools.filter((tool) => tool.data.categories.includes(filterCategory))
+  : allTools;
+
+// Sort by score descending
+const sorted = [...tools].sort((a, b) => b.data.score - a.data.score);
+
+const pageTitle = filterCategory ? getCategoryName(filterCategory, lang) : t('tools.title');
+---
+
+<section class="page-hero">
+  <div class="container-site">
+    <div class="page-hero-inner">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href={localizedPath('/', lang)} class="font-mono crumb">HOME</a>
+        <span class="crumb-sep font-mono">/</span>
+        {filterCategory ? (
+          <>
+            <a href={localizedPath('/categories', lang)} class="font-mono crumb">CATEGORIES</a>
+            <span class="crumb-sep font-mono">/</span>
+            <span class="font-mono crumb crumb-current">{filterCategory.toUpperCase().replace(/-/g, '_')}</span>
+          </>
+        ) : (
+          <span class="font-mono crumb crumb-current">TOOLS</span>
+        )}
+      </nav>
+
+      <h1 class="page-title text-display">{pageTitle}</h1>
+      <p class="page-subtitle">
+        <span class="font-mono page-count">{sorted.length.toString().padStart(3, '0')}</span>
+        {' '}{t('tools.count')} · {t('tools.subtitle')}
+      </p>
+    </div>
+
+    {!filterCategory && (
+      <div class="filter-bar">
+        <a href={localizedPath('/tools', lang)} class="filter-chip active">
+          {t('tools.filter.all')}
+          <span class="filter-count font-mono">{allTools.length}</span>
+        </a>
+        {categories.map((cat) => {
+          const count = allTools.filter((t) => t.data.categories.includes(cat.slug)).length;
+          return (
+            <a href={localizedPath(`/categories/${cat.slug}`, lang)} class="filter-chip">
+              {getCategoryName(cat.slug, lang)}
+              <span class="filter-count font-mono">{count}</span>
+            </a>
+          );
+        })}
+      </div>
+    )}
+  </div>
+</section>
+
+<section class="tools-section">
+  <div class="container-site">
+    <div class="tools-grid">
+      {sorted.map((tool, i) => (
+        <ToolCard tool={tool} lang={lang} rank={i + 1} />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  @media (min-width: 768px) {
+    .page-hero {
+      padding: 4rem 0 2.5rem;
+    }
+  }
+
+  .page-hero-inner {
+    max-width: 800px;
+    margin-bottom: 2rem;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .crumb {
+    color: var(--color-ink-muted);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .crumb:hover {
+    color: var(--color-accent);
+  }
+
+  .crumb-current {
+    color: var(--color-accent);
+  }
+
+  .crumb-sep {
+    color: var(--color-ink-dim);
+  }
+
+  .page-title {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 500;
+    color: var(--color-ink);
+    letter-spacing: -0.04em;
+    margin: 0 0 1rem;
+    line-height: 1;
+  }
+
+  .page-subtitle {
+    font-size: 15px;
+    color: var(--color-ink-muted);
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  .page-count {
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 1rem;
+  }
+
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--color-line-bright);
+    border-radius: 2px;
+    font-size: 12px;
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+
+  .filter-chip:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .filter-chip.active {
+    border-color: var(--color-accent);
+    background: var(--color-accent-glow);
+    color: var(--color-accent);
+  }
+
+  .filter-count {
+    font-size: 10px;
+    color: var(--color-ink-dim);
+    letter-spacing: 0.05em;
+  }
+
+  .filter-chip.active .filter-count,
+  .filter-chip:hover .filter-count {
+    color: var(--color-accent);
+  }
+
+  .tools-section {
+    padding: 3rem 0 5rem;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .tools-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .tools-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

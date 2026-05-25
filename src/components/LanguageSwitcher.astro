@@ -1,0 +1,178 @@
+---
+import { languages, defaultLang, type Lang } from '../i18n/ui';
+
+interface Props {
+  currentLang: Lang;
+}
+
+const { currentLang } = Astro.props;
+
+// Get the current path without language prefix
+const stripLangPrefix = (path: string): string => {
+  const parts = path.split('/').filter(Boolean);
+  if (parts.length > 0 && parts[0] && (['zh', 'de', 'pt', 'ja'] as const).includes(parts[0] as any)) {
+    return '/' + parts.slice(1).join('/');
+  }
+  return path;
+};
+
+const basePath = stripLangPrefix(Astro.url.pathname);
+
+const getUrl = (lang: Lang) => {
+  if (lang === defaultLang) return basePath || '/';
+  return `/${lang}${basePath === '/' ? '' : basePath}`;
+};
+
+const langLabels: Record<Lang, string> = {
+  en: 'EN',
+  zh: 'ZH',
+  de: 'DE',
+  pt: 'PT',
+  ja: 'JA',
+};
+---
+
+<div class="lang-switcher" data-current={currentLang}>
+  <button
+    type="button"
+    class="lang-trigger font-mono"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-label="Change language"
+  >
+    <span class="lang-code">{langLabels[currentLang]}</span>
+    <svg width="8" height="6" viewBox="0 0 8 6" fill="none" aria-hidden="true">
+      <path d="M1 1L4 4L7 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+    </svg>
+  </button>
+  <ul class="lang-menu" role="listbox">
+    {(['en', 'zh', 'de', 'pt', 'ja'] as Lang[]).map((lang) => (
+      <li role="option" aria-selected={lang === currentLang}>
+        <a href={getUrl(lang)} class="lang-link" data-lang={lang}>
+          <span class="font-mono lang-code-item">{langLabels[lang]}</span>
+          <span class="lang-name">{languages[lang]}</span>
+          {lang === currentLang && (
+            <span class="lang-current-marker" aria-hidden="true">●</span>
+          )}
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .lang-switcher {
+    position: relative;
+    display: inline-block;
+  }
+
+  .lang-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: transparent;
+    border: 1px solid var(--color-line-bright);
+    border-radius: 2px;
+    color: var(--color-ink);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .lang-trigger:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .lang-switcher[data-open="true"] .lang-trigger {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .lang-switcher[data-open="true"] .lang-trigger svg {
+    transform: rotate(180deg);
+  }
+
+  .lang-trigger svg {
+    transition: transform 0.2s ease;
+  }
+
+  .lang-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 160px;
+    background: var(--color-elevated);
+    border: 1px solid var(--color-line-accent);
+    border-radius: 3px;
+    padding: 4px;
+    list-style: none;
+    margin: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: all 0.15s ease;
+    z-index: 50;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  .lang-switcher[data-open="true"] .lang-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .lang-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    color: var(--color-ink-soft);
+    font-size: 13px;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: all 0.1s ease;
+    position: relative;
+  }
+
+  .lang-link:hover {
+    background: var(--color-card);
+    color: var(--color-ink);
+  }
+
+  .lang-code-item {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--color-ink-muted);
+    min-width: 22px;
+  }
+
+  .lang-current-marker {
+    margin-left: auto;
+    color: var(--color-accent);
+    font-size: 8px;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('.lang-switcher').forEach((switcher) => {
+    const trigger = switcher.querySelector('.lang-trigger');
+
+    trigger?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = switcher.getAttribute('data-open') === 'true';
+      switcher.setAttribute('data-open', String(!isOpen));
+      trigger.setAttribute('aria-expanded', String(!isOpen));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!switcher.contains(e.target as Node)) {
+        switcher.setAttribute('data-open', 'false');
+        trigger?.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+</script>

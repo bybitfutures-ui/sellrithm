@@ -1,0 +1,22 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import CategoriesPage from '../../../components/CategoriesPage.astro';
+import { useTranslations } from '../../../i18n/utils';
+import type { Lang } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: 'zh' } },
+    { params: { lang: 'de' } },
+    { params: { lang: 'pt' } },
+    { params: { lang: 'ja' } },
+  ];
+}
+
+const { lang } = Astro.params as { lang: Lang };
+const t = useTranslations(lang);
+---
+
+<Layout lang={lang} title={t('categories.title')}>
+  <CategoriesPage lang={lang} />
+</Layout>
